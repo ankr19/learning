@@ -20,6 +20,7 @@ const initialForm = {
   status: "draft",
   metaTitle: "",
   metaDescription: "",
+  seoImage: "",
 };
 
 function slugify(value) {
@@ -82,6 +83,7 @@ export default function ProductPage() {
       price: Number(form.price),
       compareAtPrice: form.compareAtPrice ? Number(form.compareAtPrice) : null,
       imageUrl: form.imageUrl.trim(),
+      images: form.imageUrl.trim() ? [form.imageUrl.trim()] : [],
       inventory: {
         tracked: form.trackInventory,
         quantity: form.trackInventory ? Number(form.quantity) : null,
@@ -91,6 +93,7 @@ export default function ProductPage() {
       seo: {
         title: (form.metaTitle || form.name).trim(),
         description: (form.metaDescription || form.description).trim(),
+        image: (form.seoImage || form.imageUrl).trim(),
       },
       updatedAt: timestamp,
     };
@@ -123,13 +126,14 @@ export default function ProductPage() {
       sku: product.sku || "",
       price: product.price ?? "",
       compareAtPrice: product.compareAtPrice ?? "",
-      imageUrl: product.imageUrl || "",
+      imageUrl: product.images?.[0] || product.imageUrl || product.seo?.image || "",
       trackInventory: product.inventory?.tracked ?? true,
       quantity: String(product.inventory?.quantity ?? 0),
       lowStockThreshold: String(product.inventory?.lowStockThreshold ?? 5),
       status: product.status || "draft",
       metaTitle: product.seo?.title || "",
       metaDescription: product.seo?.description || "",
+      seoImage: product.seo?.image || product.images?.[0] || product.imageUrl || "",
     });
     setSlugEdited(true);
     setNotice(null);
@@ -205,6 +209,11 @@ export default function ProductPage() {
             <p className="seo-help">Preview how your product may appear in search results. Leave fields blank to use the product details.</p>
             <div className="seo-preview"><p className="seo-url">yourstore.com/products/{slugify(form.slug || form.name) || "product-name"}</p><h3>{previewTitle}</h3><p>{previewDescription}</p></div>
             <div className="product-fields seo-fields"><div className="field-full"><label htmlFor="meta-title">SEO title <span className="optional">OPTIONAL · 60 CHARACTERS</span></label><input id="meta-title" maxLength={60} name="metaTitle" onChange={update} placeholder="Product name" value={form.metaTitle} /></div><div className="field-full"><label htmlFor="meta-description">Meta description <span className="optional">OPTIONAL · 160 CHARACTERS</span></label><textarea id="meta-description" maxLength={160} name="metaDescription" onChange={update} placeholder="A short summary for search results..." rows={3} value={form.metaDescription} /></div></div>
+            <div className="seo-image-editor">
+              <label htmlFor="seo-image">SEO and social image <span className="optional">DEFAULTS TO FIRST PRODUCT IMAGE</span></label>
+              <input id="seo-image" name="seoImage" onChange={update} placeholder="Uses the first product image" type="url" value={form.seoImage || form.imageUrl} />
+              <div className="seo-image-row"><span className="seo-image-thumb">{(form.seoImage || form.imageUrl) ? <img src={form.seoImage || form.imageUrl} alt="SEO image preview" /> : <span aria-hidden="true">◇</span>}</span><span><strong>Search and social preview image</strong><small>{form.seoImage ? "Using your custom SEO image." : form.imageUrl ? "Using the first product image. You can replace it above." : "Add a product image above or paste an image URL here."}</small></span></div>
+            </div>
           </section>
         </div>
 
@@ -229,7 +238,7 @@ export default function ProductPage() {
             const quantity = product.inventory?.quantity;
             const stock = !tracked ? "Not tracked" : Number(quantity) === 0 ? "Out of stock" : Number(quantity) <= Number(product.inventory?.lowStockThreshold ?? 5) ? `${quantity} · Low` : `${quantity} in stock`;
             return <tr key={product.id}>
-              <td><div className="table-product-cell">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="table-product-placeholder" aria-hidden="true">◇</span>}<div>{product.status === "active" && product.slug ? <Link className="table-product-link" href={`/products/${product.slug}`}>{product.name || "Unnamed product"}</Link> : <strong>{product.name || "Unnamed product"}</strong>}<small>{product.category || product.slug || "No category"}</small></div></div></td>
+              <td><div className="table-product-cell">{(product.images?.[0] || product.imageUrl || product.seo?.image) ? <img src={product.images?.[0] || product.imageUrl || product.seo?.image} alt="" /> : <span className="table-product-placeholder" aria-hidden="true">◇</span>}<div>{product.status === "active" && product.slug ? <Link className="table-product-link" href={`/products/${product.slug}`}>{product.name || "Unnamed product"}</Link> : <strong>{product.name || "Unnamed product"}</strong>}<small>{product.category || product.slug || "No category"}</small></div></div></td>
               <td>{product.sku || <span className="table-muted">—</span>}</td>
               <td>${Number(product.price || 0).toFixed(2)}</td>
               <td><span className={`table-stock ${tracked && Number(quantity) === 0 ? "out" : tracked && Number(quantity) <= Number(product.inventory?.lowStockThreshold ?? 5) ? "low" : ""}`}>{stock}</span></td>

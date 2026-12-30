@@ -35,6 +35,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     const recordsRef = collection(db, "records");
@@ -49,6 +50,7 @@ export default function Home() {
           .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
         setRecords(items);
         setLoading(false);
+        setCount(count+1);
       },
       (error) => {
         setNotice({ type: "error", text: `Could not load records: ${error.message}` });
@@ -56,8 +58,10 @@ export default function Home() {
       },
     );
 
+    console.log(count, ' 60');
+
     return unsubscribe;
-  }, []);
+  }, [count]);
 
   function handleChange(event) {
     const { name, value } = event.target;

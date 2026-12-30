@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
 
     const title = product.seo?.title || product.name;
     const description = product.seo?.description || product.description || `Discover ${product.name} at Keepsake.`;
-    const image = product.imageUrl || undefined;
+    const image = product.seo?.image || product.images?.[0] || product.imageUrl || undefined;
 
     return {
       title,
@@ -69,12 +69,13 @@ export default async function PublicProductPage({ params }) {
   const quantity = Number(product.inventory?.quantity || 0);
   const inStock = !tracked || quantity > 0;
   const description = product.description || "Thoughtfully made, ready to find its place in your home.";
+  const primaryImage = product.images?.[0] || product.imageUrl || product.seo?.image;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description,
-    ...(product.imageUrl ? { image: [product.imageUrl] } : {}),
+    ...(primaryImage ? { image: [primaryImage] } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
     offers: {
       "@type": "Offer",
@@ -100,9 +101,9 @@ export default async function PublicProductPage({ params }) {
 
       <article className="storefront-product">
         <div className="storefront-image-wrap">
-          {product.imageUrl ? (
+          {primaryImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="storefront-product-image" src={product.imageUrl} alt={product.name} />
+            <img className="storefront-product-image" src={primaryImage} alt={product.name} />
           ) : (
             <div className="storefront-image-placeholder" aria-label="No product image available"><span aria-hidden="true">◇</span></div>
           )}
